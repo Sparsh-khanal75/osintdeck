@@ -85,8 +85,10 @@ def to_markdown(target: str, results: list[ModuleResult]) -> str:
         if result.findings:
             lines += ["| Severity | Finding | Detail |", "|---|---|---|"]
             for f in result.findings:
-                detail = f.detail.replace("|", "\\|").replace("\n", " ")
-                lines.append(f"| {SEVERITY_ICON[f.severity]} {f.severity} | {f.title} | {detail} |")
+                lines.append(
+                    f"| {SEVERITY_ICON[f.severity]} {f.severity} "
+                    f"| {_cell(f.title)} | {_cell(f.detail)} |"
+                )
             lines.append("")
         lines += [
             "<details><summary>Raw data</summary>",
@@ -98,3 +100,8 @@ def to_markdown(target: str, results: list[ModuleResult]) -> str:
             "",
         ]
     return "\n".join(lines)
+
+
+def _cell(value: str) -> str:
+    """Escape a value for a Markdown table cell."""
+    return value.replace("|", "\\|").replace("\n", " ")
