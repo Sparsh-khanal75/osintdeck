@@ -15,7 +15,8 @@ def test_permutations_cover_techniques() -> None:
         "hyphenation", "vowel-swap", "bitsquatting", "addition", "keyword", "tld-swap",
     } <= techniques  # fmt: skip
     assert perms["gogle.com"] == "omission"
-    assert perms["g0ogle.com"] == "homoglyph"
+    assert perms["gooqle.com"] == "homoglyph"
+    assert "g0ogle.com" in perms  # first technique to produce a candidate wins
     assert perms["goolge.com"] == "transposition"
     assert perms["google.net"] == "tld-swap"
     assert "google.com" not in perms
