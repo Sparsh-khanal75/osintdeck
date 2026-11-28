@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSINTdeck — OSINT portal for defenders</title>
+  <meta name="description" content="Modular OSINT portal: domain, IP, certificate, email, web, file and IOC intelligence.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img src="/static/favicon.svg" alt="" width="28" height="28">
+      <span>OSINT<b>deck</b></span>
+    </a>
+    <nav class="topnav">
+      <span id="module-count" class="pill">loading…</span>
+      <a href="/api/docs" target="_blank" rel="noopener">API</a>
+      <a href="https://github.com/Sparsh-khanal75/osintdeck" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>One deck. <span class="accent">Every lens.</span></h1>
+      <p class="sub">Pick the intelligence you need — domains, IPs, certificates, mail security,
+        web surface, look-alike domains, files or raw IOCs — and run it from one place.</p>
+
+      <div class="console" id="console">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-mode="target" role="tab">⌖ Target</button>
+          <button class="tab" data-mode="text" role="tab">¶ Text / IOCs</button>
+          <button class="tab" data-mode="file" role="tab">⎘ File</button>
+          <button class="tab" data-mode="password" role="tab">⚿ Password</button>
+        </div>
+
+        <form id="query-form" autocomplete="off">
+          <div class="mode mode-target active">
+            <div class="input-wrap">
+              <span class="prompt">❯</span>
+              <input id="target" type="text" spellcheck="false"
+                     placeholder="example.com · 8.8.8.8 · https://site.tld · user@corp.com · sha256…">
+              <span id="detected" class="chip ghost">type</span>
+            </div>
+          </div>
+          <div class="mode mode-text">
+            <textarea id="text" rows="7" spellcheck="false"
+              placeholder="Paste a threat report, phishing email or log. Defanged indicators like hxxp://evil[.]com are understood."></textarea>
+          </div>
+          <div class="mode mode-file">
+            <label id="dropzone" class="dropzone">
+              <input id="file" type="file" hidden>
+              <strong>Drop a file</strong> or click to choose
+              <small>Analysed statically — never executed. Hashes, true type, EXIF/GPS, PDF JavaScript, Office macros.</small>
+              <span id="file-name" class="chip ghost hidden"></span>
+            </label>
+          </div>
+          <div class="mode mode-password">
+            <div class="input-wrap">
+              <span class="prompt">⚿</span>
+              <input id="password" type="password" placeholder="Password to check" autocomplete="new-password">
+            </div>
+            <small class="note">k-anonymity: only the first 5 characters of the SHA-1 hash leave this server.</small>
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="run" class="btn primary">Run <span id="run-count"></span></button>
+            <button type="button" id="select-all" class="btn">Select all</button>
+            <button type="button" id="select-none" class="btn">Clear</button>
+            <span class="spacer"></span>
+            <span id="status" class="status"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="modules-section">
+      <div class="section-head">
+        <h2>Modules</h2>
+        <div id="filters" class="filters"></div>
+      </div>
+      <div id="modules" class="modules"></div>
+    </section>
+
+    <section id="results-section" class="results-section hidden">
+      <div class="section-head">
+        <h2>Results <span id="results-target" class="mono dim"></span></h2>
+        <div class="actions">
+          <button class="btn" id="export-json">Export JSON</button>
+          <button class="btn" id="export-md">Export Markdown</button>
+        </div>
+      </div>
+      <div id="summary" class="summary"></div>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    OSINTdeck — for authorised defensive research only. Respect each data source's terms of use.
+  </footer>
+
+  <template id="tpl-card">
+    <button type="button" class="card">
+      <span class="card-top"><span class="cat"></span><span class="check">✓</span></span>
+      <strong class="card-title"></strong>
+      <span class="card-desc"></span>
+      <span class="card-inputs"></span>
+    </button>
+  </template>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
