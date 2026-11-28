@@ -32,8 +32,13 @@ async def test_rdap_domain_new_registration(ctx: Context) -> None:
                 "entities": [
                     {
                         "roles": ["registrar"],
-                        "vcardArray": ["vcard", [["version", {}, "text", "4.0"],
-                                                 ["fn", {}, "text", "Example Registrar"]]],
+                        "vcardArray": [
+                            "vcard",
+                            [
+                                ["version", {}, "text", "4.0"],
+                                ["fn", {}, "text", "Example Registrar"],
+                            ],
+                        ],
                     }
                 ],
             },
@@ -60,8 +65,11 @@ async def test_rdap_ip(ctx: Context) -> None:
                 "endAddress": "8.8.8.255",
                 "cidr0_cidrs": [{"v4prefix": "8.8.8.0", "length": 24}],
                 "entities": [
-                    {"roles": ["registrant"], "handle": "GOGL", "vcardArray": [
-                        "vcard", [["fn", {}, "text", "Google LLC"]]]},
+                    {
+                        "roles": ["registrant"],
+                        "handle": "GOGL",
+                        "vcardArray": ["vcard", [["fn", {}, "text", "Google LLC"]]],
+                    },
                     {"roles": ["abuse"], "handle": "ABUSE5250-ARIN"},
                 ],
             },
@@ -79,17 +87,24 @@ async def test_crtsh_subdomains(ctx: Context) -> None:
         return_value=Response(
             200,
             json=[
-                {"issuer_name": "C=US, O=Let's Encrypt, CN=R3",
-                 "name_value": "example.com\nwww.example.com"},
-                {"issuer_name": "C=US, O=Let's Encrypt, CN=R3",
-                 "name_value": "*.dev.example.com\njenkins.example.com"},
+                {
+                    "issuer_name": "C=US, O=Let's Encrypt, CN=R3",
+                    "name_value": "example.com\nwww.example.com",
+                },
+                {
+                    "issuer_name": "C=US, O=Let's Encrypt, CN=R3",
+                    "name_value": "*.dev.example.com\njenkins.example.com",
+                },
                 {"issuer_name": "CN=Other CA", "name_value": "evil-example.com"},
             ],
         )
     )
     out = await registry.get("crtsh").run("example.com", ctx)
     assert out.data["subdomains"] == [
-        "dev.example.com", "example.com", "jenkins.example.com", "www.example.com"
+        "dev.example.com",
+        "example.com",
+        "jenkins.example.com",
+        "www.example.com",
     ]
     assert out.data["wildcards"] == ["*.dev.example.com"]
     assert out.data["top_issuers"][0] == ("R3", 2)
@@ -102,8 +117,13 @@ async def test_ip_intel_flags_risky_exposure(ctx: Context, fake_dns) -> None:
     respx.get("https://internetdb.shodan.io/203.0.113.5").mock(
         return_value=Response(
             200,
-            json={"ports": [22, 3389, 6379], "vulns": ["CVE-2019-0708"], "tags": ["c2"],
-                  "hostnames": ["box.example"], "cpes": []},
+            json={
+                "ports": [22, 3389, 6379],
+                "vulns": ["CVE-2019-0708"],
+                "tags": ["c2"],
+                "hostnames": ["box.example"],
+                "cpes": [],
+            },
         )
     )
     out = await registry.get("ip-intel").run("203.0.113.5", ctx)
@@ -211,7 +231,9 @@ async def test_pwned_password_uses_k_anonymity(ctx: Context) -> None:
     password = "password123"
     digest = hashlib.sha1(password.encode(), usedforsecurity=False).hexdigest().upper()
     route = respx.get(f"https://api.pwnedpasswords.com/range/{digest[:5]}").mock(
-        return_value=Response(200, text=f"0000000000000000000000000000000000A:0\r\n{digest[5:]}:251682")
+        return_value=Response(
+            200, text=f"0000000000000000000000000000000000A:0\r\n{digest[5:]}:251682"
+        )
     )
     out = await registry.get("pwned-password").run(password, ctx)
     request = route.calls[0].request

@@ -72,9 +72,7 @@ def test_scan_validation_errors_are_reported(api: TestClient) -> None:
 
 
 def test_scan_markdown(api: TestClient) -> None:
-    r = api.post(
-        "/api/scan", json={"target": "a@b.co", "modules": ["ioc-extract"], "format": "md"}
-    )
+    r = api.post("/api/scan", json={"target": "a@b.co", "modules": ["ioc-extract"], "format": "md"})
     assert r.headers["content-type"].startswith("text/markdown")
     assert r.text.startswith("# OSINTdeck report")
 
@@ -94,9 +92,7 @@ def test_file_upload_size_limit(api: TestClient) -> None:
 
 
 def test_rate_limit(api: TestClient) -> None:
-    codes = [
-        api.post("/api/detect", json={"target": "example.com"}).status_code for _ in range(7)
-    ]
+    codes = [api.post("/api/detect", json={"target": "example.com"}).status_code for _ in range(7)]
     assert codes[:5] == [200] * 5
     assert codes[-1] == 429
 

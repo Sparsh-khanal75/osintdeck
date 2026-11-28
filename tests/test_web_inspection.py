@@ -102,8 +102,8 @@ def make_cert(
 ) -> bytes:
     key = rsa.generate_private_key(public_exponent=65537, key_size=bits)
     subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, cn)])
-    issuer = subject if self_signed else x509.Name(
-        [x509.NameAttribute(NameOID.COMMON_NAME, "Test CA")]
+    issuer = (
+        subject if self_signed else x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Test CA")])
     )
     now = datetime.now(UTC)
     cert = (
