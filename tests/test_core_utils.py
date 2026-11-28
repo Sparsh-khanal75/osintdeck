@@ -53,3 +53,20 @@ def test_rate_limiter_window() -> None:
 def test_rate_limiter_disabled() -> None:
     limiter = RateLimiter(limit=0)
     assert all(limiter.allow("x") for _ in range(100))
+
+
+async def test_dns_lookup_error_when_resolver_missing(monkeypatch) -> None:
+    import dns.asyncresolver
+    import dns.resolver
+    import pytest
+
+    from osintdeck.core import dnsutil
+
+    def broken() -> None:
+        raise dns.resolver.NoResolverConfiguration("none")
+
+    monkeypatch.setattr(dns.asyncresolver, "Resolver", broken)
+    with pytest.raises(dnsutil.DnsLookupError):
+        await dnsutil.resolve("example.com", "A")
+    with pytest.raises(dnsutil.DnsLookupError):
+        await dnsutil.exists("example.com")

@@ -25,10 +25,18 @@ _EMPTY = (
 )
 
 
+def _resolver(timeout: float) -> dns.asyncresolver.Resolver:
+    try:
+        resolver = dns.asyncresolver.Resolver()
+    except dns.resolver.NoResolverConfiguration as exc:
+        raise DnsLookupError("no DNS resolver configured on this host") from exc
+    resolver.lifetime = timeout
+    return resolver
+
+
 async def resolve(name: str, rtype: str, timeout: float = 5.0) -> list[str]:
     """Resolve ``name``/``rtype`` and return records as text; empty list on no answer."""
-    resolver = dns.asyncresolver.Resolver()
-    resolver.lifetime = timeout
+    resolver = _resolver(timeout)
     try:
         answer = await resolver.resolve(name, rtype)
     except _EMPTY:
@@ -45,11 +53,7 @@ async def exists(name: str, timeout: float = 5.0) -> bool:
     mistake a broken resolver for "no records" (which would produce false
     findings such as "No SPF record").
     """
-    try:
-        resolver = dns.asyncresolver.Resolver()
-    except dns.resolver.NoResolverConfiguration as exc:
-        raise DnsLookupError("no DNS resolver configured") from exc
-    resolver.lifetime = timeout
+    resolver = _resolver(timeout)
     try:
         await resolver.resolve(name, "SOA")
     except dns.resolver.NXDOMAIN:
