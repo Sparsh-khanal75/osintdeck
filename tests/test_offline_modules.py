@@ -97,6 +97,7 @@ def test_office_macros_and_template_injection() -> None:
     assert found["Document contains VBA macros"] is Severity.HIGH
     assert found["Document loads external resources"] is Severity.HIGH
     assert out.data["office"]["creator"] == "Eve"
+    assert "File extension does not match content" not in found  # .docm is a valid OOXML type
 
 
 def test_image_gps_metadata() -> None:
