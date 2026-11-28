@@ -86,11 +86,19 @@ def _generators(label: str) -> list[tuple[str, Iterator[str]]]:
         ),
         (
             "replacement",
-            (label[:i] + k + label[i + 1 :] for i in range(n) for k in NEIGHBOURS.get(label[i], ())),
+            (
+                label[:i] + k + label[i + 1 :]
+                for i in range(n)
+                for k in NEIGHBOURS.get(label[i], ())
+            ),
         ),
         (
             "homoglyph",
-            (label[:i] + g + label[i + 1 :] for i in range(n) for g in HOMOGLYPHS.get(label[i], [])),
+            (
+                label[:i] + g + label[i + 1 :]
+                for i in range(n)
+                for g in HOMOGLYPHS.get(label[i], [])
+            ),
         ),
         ("hyphenation", (label[:i] + "-" + label[i:] for i in range(1, n))),
         (
@@ -109,7 +117,8 @@ def _generators(label: str) -> list[tuple[str, Iterator[str]]]:
                 label[:i] + chr(ord(label[i]) ^ (1 << b)) + label[i + 1 :]
                 for i in range(n)
                 for b in range(8)
-                if chr(ord(label[i]) ^ (1 << b)).isalnum() and chr(ord(label[i]) ^ (1 << b)).isascii()
+                if chr(ord(label[i]) ^ (1 << b)).isalnum()
+                and chr(ord(label[i]) ^ (1 << b)).isascii()
             ),
         ),
         ("addition", (label + c for c in "abcdefghijklmnopqrstuvwxyz0123456789")),
@@ -124,7 +133,9 @@ def _generators(label: str) -> list[tuple[str, Iterator[str]]]:
 class Typosquat(OsintModule):
     name = "typosquat"
     title = "Typosquat Hunter"
-    description = "Generates look-alike domains (homoglyphs, bitsquats, TLD swaps) and finds live ones."
+    description = (
+        "Generates look-alike domains (homoglyphs, bitsquats, TLD swaps) and finds live ones."
+    )
     category = "Brand"
     input_types = (InputType.DOMAIN,)
 

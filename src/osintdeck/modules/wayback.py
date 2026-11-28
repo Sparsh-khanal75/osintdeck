@@ -71,9 +71,8 @@ class Wayback(OsintModule):
             out.add(
                 f"{len(sensitive)} archived URL(s) look sensitive",
                 Severity.MEDIUM,
-                "Backups, configs or admin/API endpoints were once public: " + ", ".join(
-                    sensitive[:5]
-                ),
+                "Backups, configs or admin/API endpoints were once public: "
+                + ", ".join(sensitive[:5]),
             )
         return out
 

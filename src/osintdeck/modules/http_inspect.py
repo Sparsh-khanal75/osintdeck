@@ -88,7 +88,9 @@ def analyse_cookies(headers: httpx.Headers) -> list[dict[str, Any]]:
 class HttpInspect(OsintModule):
     name = "http"
     title = "HTTP Surface"
-    description = "Follows redirects, grades security headers, audits cookies and fingerprints tech."
+    description = (
+        "Follows redirects, grades security headers, audits cookies and fingerprints tech."
+    )
     category = "Web"
     input_types = (InputType.URL,)
 

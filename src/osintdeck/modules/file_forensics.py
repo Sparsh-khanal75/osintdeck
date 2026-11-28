@@ -35,7 +35,15 @@ MAGIC: list[tuple[bytes, str, tuple[str, ...]]] = [
     (b"\x1f\x8b", "GZIP archive", ("gz", "tgz")),
     (b"#!", "Script with shebang", ("sh", "py", "pl", "")),
 ]
-PDF_RED_FLAGS = ("/JavaScript", "/JS", "/OpenAction", "/AA", "/Launch", "/EmbeddedFile", "/RichMedia")
+PDF_RED_FLAGS = (
+    "/JavaScript",
+    "/JS",
+    "/OpenAction",
+    "/AA",
+    "/Launch",
+    "/EmbeddedFile",
+    "/RichMedia",
+)
 PRINTABLE = re.compile(rb"[\x20-\x7e]{6,}")
 
 
@@ -76,6 +84,7 @@ def exif_metadata(data: bytes) -> dict[str, Any]:
 
 def _gps_to_decimal(gps: dict[int, Any]) -> dict[str, float] | None:
     try:
+
         def conv(values: Any, ref: str) -> float:
             d, m, s = (float(v) for v in values)
             dec = d + m / 60 + s / 3600
@@ -93,7 +102,11 @@ def pdf_metadata(data: bytes) -> dict[str, Any]:
         if match:
             meta[key] = match.group(1).decode("latin-1", errors="replace")
     meta["red_flags"] = sorted(
-        {flag for flag in PDF_RED_FLAGS if re.search(re.escape(flag.encode()) + rb"[\s/<(\[]", data)}
+        {
+            flag
+            for flag in PDF_RED_FLAGS
+            if re.search(re.escape(flag.encode()) + rb"[\s/<(\[]", data)
+        }
     )
     meta["pages"] = len(re.findall(rb"/Type\s*/Page[^s]", data))
     return meta
@@ -201,7 +214,9 @@ def analyse_bytes(data: bytes, filename: str) -> Output:
 class FileForensics(OsintModule):
     name = "file-forensics"
     title = "File Forensics"
-    description = "Hashes, true file type, entropy, EXIF/GPS, PDF JavaScript and Office macro checks."
+    description = (
+        "Hashes, true file type, entropy, EXIF/GPS, PDF JavaScript and Office macro checks."
+    )
     category = "Forensics"
     input_types = (InputType.FILE,)
     cacheable = False

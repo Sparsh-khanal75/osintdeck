@@ -11,6 +11,7 @@ import dns.exception
 import dns.resolver
 import dns.reversename
 
+
 class DnsLookupError(RuntimeError):
     """The resolver could not be reached or gave no usable answer at all."""
 

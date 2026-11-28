@@ -65,7 +65,9 @@ async def _execute(names: list[str] | None, target: str) -> list[ModuleResult]:
 def _render(results: list[ModuleResult]) -> None:
     for result in results:
         colour = {"ok": "green", "error": "red", "skipped": "grey50"}[result.status]
-        header = f"[bold]{result.module}[/] [{colour}]{result.status}[/] [dim]{result.duration_ms} ms"
+        header = (
+            f"[bold]{result.module}[/] [{colour}]{result.status}[/] [dim]{result.duration_ms} ms"
+        )
         header += " (cached)" if result.cached else ""
         console.rule(header + "[/]", align="left")
         if result.error:

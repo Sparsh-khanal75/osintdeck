@@ -58,9 +58,7 @@ class Rdap(OsintModule):
 
     async def run(self, target: str, ctx: Context) -> Output:
         kind = "ip" if is_ip(target) else "domain"
-        doc = await get_json(
-            ctx.client, f"{RDAP_BOOTSTRAP}/{kind}/{target}", follow_redirects=True
-        )
+        doc = await get_json(ctx.client, f"{RDAP_BOOTSTRAP}/{kind}/{target}", follow_redirects=True)
         return self._parse_ip(doc) if kind == "ip" else self._parse_domain(target, doc)
 
     @staticmethod

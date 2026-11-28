@@ -47,9 +47,7 @@ def parse_tags(record: str) -> dict[str, str]:
 class EmailSecurity(OsintModule):
     name = "email-security"
     title = "Email Security Posture"
-    description = (
-        "Grades SPF, DMARC, DKIM, MTA-STS and TLS-RPT to show how spoofable a domain is."
-    )
+    description = "Grades SPF, DMARC, DKIM, MTA-STS and TLS-RPT to show how spoofable a domain is."
     category = "Email"
     input_types = (InputType.DOMAIN, InputType.EMAIL)
 

@@ -30,15 +30,15 @@ class Runner:
     ) -> None:
         self.settings = settings
         self.ctx = Context(client=client, settings=settings)
-        self.cache = cache if cache is not None else TTLCache(settings.cache_ttl, settings.cache_size)
+        self.cache = (
+            cache if cache is not None else TTLCache(settings.cache_ttl, settings.cache_size)
+        )
         self.registry = modules
 
     def modules_for(self, target: str) -> list[str]:
         """Names of available modules that accept the detected type of ``target``."""
         input_type = detect_type(target)
-        names = [
-            m.name for m in self.registry.for_input(input_type) if m.available(self.settings)
-        ]
+        names = [m.name for m in self.registry.for_input(input_type) if m.available(self.settings)]
         # A bare domain is also a valid web target.
         if input_type is InputType.DOMAIN:
             names += [
