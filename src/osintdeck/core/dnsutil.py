@@ -11,6 +11,10 @@ import dns.exception
 import dns.resolver
 import dns.reversename
 
+class DnsLookupError(RuntimeError):
+    """The resolver could not be reached or gave no usable answer at all."""
+
+
 _EMPTY = (
     dns.resolver.NoAnswer,
     dns.resolver.NXDOMAIN,
@@ -34,15 +38,25 @@ async def resolve(name: str, rtype: str, timeout: float = 5.0) -> list[str]:
 
 
 async def exists(name: str, timeout: float = 5.0) -> bool:
-    """Return ``False`` only when the name definitively does not exist (NXDOMAIN)."""
-    resolver = dns.asyncresolver.Resolver()
+    """Return ``False`` when the name does not exist (NXDOMAIN).
+
+    Raises ``DnsLookupError`` when resolution itself fails, so callers never
+    mistake a broken resolver for "no records" (which would produce false
+    findings such as "No SPF record").
+    """
+    try:
+        resolver = dns.asyncresolver.Resolver()
+    except dns.resolver.NoResolverConfiguration as exc:
+        raise DnsLookupError("no DNS resolver configured") from exc
     resolver.lifetime = timeout
     try:
         await resolver.resolve(name, "SOA")
     except dns.resolver.NXDOMAIN:
         return False
-    except (dns.resolver.NoAnswer, dns.resolver.NoNameservers, dns.exception.Timeout):
+    except dns.resolver.NoAnswer:
         return True
+    except (dns.resolver.NoNameservers, dns.exception.Timeout) as exc:
+        raise DnsLookupError(f"DNS resolution failed for {name}") from exc
     return True
 
 

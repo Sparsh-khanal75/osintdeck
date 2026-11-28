@@ -10,6 +10,7 @@ import httpx
 
 from osintdeck.config import Settings
 from osintdeck.core.cache import TTLCache
+from osintdeck.core.dnsutil import DnsLookupError
 from osintdeck.core.models import InputType, ModuleResult
 from osintdeck.core.registry import Context, Registry, registry
 from osintdeck.core.validators import ValidationError, detect_type
@@ -80,7 +81,7 @@ class Runner:
             )
         except TimeoutError:
             result = self._error(name, shown, started, "timed out")
-        except ValidationError as exc:
+        except (ValidationError, DnsLookupError) as exc:
             result = self._error(name, shown, started, str(exc))
         except httpx.HTTPStatusError as exc:
             result = self._error(

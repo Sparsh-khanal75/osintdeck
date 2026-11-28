@@ -10,7 +10,7 @@ from osintdeck.config import Settings
 from osintdeck.core import dnsutil
 from osintdeck.core.models import InputType, Output, Severity
 from osintdeck.core.registry import Context, OsintModule, register
-from osintdeck.core.validators import EMAIL_RE, email_domain, normalize_domain
+from osintdeck.core.validators import EMAIL_RE, ValidationError, email_domain, normalize_domain
 
 DKIM_SELECTORS = (
     "default", "google", "selector1", "selector2", "k1", "k2", "mail", "dkim",
@@ -61,6 +61,8 @@ class EmailSecurity(OsintModule):
 
     async def run(self, target: str, ctx: Context) -> Output:
         t = ctx.settings.http_timeout
+        if not await dnsutil.exists(target, t):
+            raise ValidationError(f"{target} does not exist (NXDOMAIN)")
         txt, dmarc, mta_sts, tls_rpt, mx = await asyncio.gather(
             dnsutil.resolve(target, "TXT", t),
             dnsutil.resolve(f"_dmarc.{target}", "TXT", t),
