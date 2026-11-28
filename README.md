@@ -23,6 +23,16 @@ findings by severity and gives you a report you can export.
 It ships as a **web portal**, a **REST API** and a **CLI**, all running on the
 same plugin engine. Adding a new data source means adding one Python file.
 
+## Screenshots
+
+**Portal:** type a target and OSINTdeck detects its type and pre-selects the modules that fit.
+
+![OSINTdeck portal with a domain target and auto-selected modules](docs/screenshots/portal.png)
+
+**Results:** static triage of a sample macro-enabled Word document. The findings are scored by severity and can be exported as JSON or Markdown.
+
+![File forensics results showing VBA macros and remote template injection](docs/screenshots/results.png)
+
 ## Features
 
 - **15 OSINT modules** across 9 categories. 13 of them need no API key.
