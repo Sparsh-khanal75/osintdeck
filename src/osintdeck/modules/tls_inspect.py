@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import ssl
 from datetime import UTC, datetime
 from typing import Any
@@ -86,9 +87,12 @@ def _matches(hostname: str, sans: list[str]) -> bool:
         san = san.lower()
         if san == hostname:
             return True
-        if san.startswith("*.") and hostname.count(".") == san.count("."):
-            if hostname.endswith(san[1:]):
-                return True
+        if (
+            san.startswith("*.")
+            and hostname.count(".") == san.count(".")
+            and hostname.endswith(san[1:])
+        ):
+            return True
     return False
 
 
@@ -97,7 +101,7 @@ async def _handshake(host: str, verify: bool, timeout: float) -> tuple[bytes, st
     if not verify:
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE
-    reader, writer = await asyncio.wait_for(
+    _reader, writer = await asyncio.wait_for(
         asyncio.open_connection(host, 443, ssl=context, server_hostname=host), timeout
     )
     try:
@@ -106,10 +110,8 @@ async def _handshake(host: str, verify: bool, timeout: float) -> tuple[bytes, st
         return der, sslobj.version() or "unknown", (sslobj.cipher() or ("unknown",))[0]
     finally:
         writer.close()
-        try:
+        with contextlib.suppress(ssl.SSLError, ConnectionError):
             await writer.wait_closed()
-        except (ssl.SSLError, ConnectionError):
-            pass
 
 
 @register
