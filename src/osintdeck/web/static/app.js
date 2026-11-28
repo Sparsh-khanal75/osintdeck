@@ -369,6 +369,13 @@ async function boot() {
   $("#export-json").addEventListener("click", () => state.last && download(`osintdeck-${slug(state.last.target)}.json`, JSON.stringify(state.last, null, 2), "application/json"));
   $("#export-md").addEventListener("click", () => state.last && download(`osintdeck-${slug(state.last.target)}.md`, toMarkdown(state.last), "text/markdown"));
 
+  // "/" focuses the active input, like most search UIs.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+    e.preventDefault();
+    ({ target: $("#target"), text: $("#text"), password: $("#password") })[state.mode]?.focus();
+  });
+
   const preset = new URLSearchParams(location.search).get("q");
   if (preset) { $("#target").value = preset; onTargetInput(); }
 }
