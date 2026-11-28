@@ -63,6 +63,7 @@ def to_json(target: str, results: list[ModuleResult], indent: int = 2) -> str:
 def to_markdown(target: str, results: list[ModuleResult]) -> str:
     report = build_report(target, results)
     s = report["summary"]
+    finding_counts = ", ".join(f"{k} {v}" for k, v in s["findings"].items() if v) or "none"
     lines = [
         f"# OSINTdeck report — `{target}`",
         "",
@@ -73,9 +74,7 @@ def to_markdown(target: str, results: list[ModuleResult]) -> str:
         f"- **Risk:** {s['risk_level'].upper()} ({s['risk_score']}/100)",
         f"- **Modules:** {s['modules_ok']} ok, {s['modules_failed']} failed, "
         f"{s['modules_skipped']} skipped",
-        "- **Findings:** "
-        + ", ".join(f"{k} {v}" for k, v in s["findings"].items() if v)
-        or "none",
+        f"- **Findings:** {finding_counts}",
         "",
     ]
     for result in sorted(results, key=lambda r: -r.max_severity.rank):
