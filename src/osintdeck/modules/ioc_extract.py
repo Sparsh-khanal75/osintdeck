@@ -17,7 +17,8 @@ PATTERNS: dict[str, re.Pattern[str]] = {
     "url": re.compile(r"\bhttps?://[^\s<>\"'`]+", re.IGNORECASE),
     "email": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     "ipv4": re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"),
-    "ipv6": re.compile(r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){2,7}[0-9a-fA-F]{0,4}(?![\w:])"),
+    # Loose candidate match; every hit is validated with ``ipaddress`` afterwards.
+    "ipv6": re.compile(r"(?<![\w:])[0-9a-fA-F]{0,4}(?::[0-9a-fA-F]{0,4}){2,7}(?![\w:])"),
     "domain": re.compile(r"\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}\b", re.I),
     "sha256": re.compile(r"\b[a-fA-F0-9]{64}\b"),
     "sha1": re.compile(r"\b[a-fA-F0-9]{40}\b"),
