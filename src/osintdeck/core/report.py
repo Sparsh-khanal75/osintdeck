@@ -17,7 +17,7 @@ SEVERITY_WEIGHT = {
     Severity.CRITICAL: 30,
 }
 SEVERITY_ICON = {
-    Severity.INFO: "ℹ️",
+    Severity.INFO: "🔵",
     Severity.LOW: "🟢",
     Severity.MEDIUM: "🟡",
     Severity.HIGH: "🟠",

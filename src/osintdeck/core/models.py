@@ -16,7 +16,7 @@ class InputType(StrEnum):
     HASH = "hash"
     TEXT = "text"
     FILE = "file"
-    PASSWORD = "password"
+    PASSWORD = "password"  # noqa: S105 - enum label, not a credential
 
 
 class Severity(StrEnum):
